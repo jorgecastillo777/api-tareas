@@ -1,0 +1,29 @@
+# Crea la tabla y carga datos iniciales. Se ejecuta una vez y termina.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-db
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app: init-db
+        acceso-db: "si"
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: IMAGEN_API
+          command: ["python", "-m", "app.db"]
+          envFrom:
+            - configMapRef:
+                name: api-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: DB_PASSWORD
+            - name: SEMILLA
+              value: "true"

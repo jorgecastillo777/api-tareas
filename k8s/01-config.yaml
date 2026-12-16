@@ -1,0 +1,10 @@
+# Configuracion NO sensible. Los secretos se crean con kubectl (nunca se suben a Git).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+data:
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "tareas"
+  DB_USER: "tareas"

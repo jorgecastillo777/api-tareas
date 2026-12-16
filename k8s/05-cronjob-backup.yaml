@@ -1,0 +1,45 @@
+# Respaldo programado de la base de datos (cada 2 minutos para la demo).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-db
+spec:
+  schedule: "*/2 * * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: backup-db
+            acceso-db: "si"
+        spec:
+          restartPolicy: OnFailure
+          volumes:
+            - name: backups
+              hostPath:
+                path: /mnt/backups
+                type: DirectoryOrCreate
+          containers:
+            - name: pg-dump
+              image: postgres:16-alpine
+              command:
+                - sh
+                - -c
+                - >
+                  ARCHIVO=/backups/tareas-$(date +%Y%m%d-%H%M%S).sql &&
+                  pg_dump -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" > "$ARCHIVO" &&
+                  echo "Respaldo creado: $ARCHIVO ($(wc -l < "$ARCHIVO") lineas)"
+              envFrom:
+                - configMapRef:
+                    name: api-config
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: db-secret
+                      key: DB_PASSWORD
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
