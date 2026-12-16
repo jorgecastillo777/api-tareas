@@ -36,7 +36,7 @@ def validar(datos, parcial=False):
 
 @app.get("/")
 def inicio():
-    return jsonify(servicio="api-tareas", version=VERSION, pod=POD)
+        return jsonify(servicio="api-tareas", version=VERSION, pod=POD, sprint="Sprint 1 completado")
 
 
 @app.get("/health")
