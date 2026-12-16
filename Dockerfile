@@ -1,5 +1,5 @@
 # Imagen base oficial y liviana de Python
-FROM python:3.12-slim
+FROM public.ecr.aws/docker/library/python:3.12-slim
 
 # Version de la app, la inyecta el pipeline de CI/CD
 ARG APP_VERSION=dev
